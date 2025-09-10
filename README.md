@@ -131,7 +131,3 @@ Enter choice (1-5):
 6. Video/playlist is saved to **Videos/YouTube**.
 
 ---
-
-This README.md can be included in your project so users have **step-by-step instructions** for using the batch and shell scripts with the Dockerized downloader.
-
----
