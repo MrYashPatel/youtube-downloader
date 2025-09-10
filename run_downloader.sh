@@ -1,41 +1,59 @@
 #!/bin/bash
 set -e
 
-# Function to check if a command exists
-command_exists() {
-    command -v "$1" >/dev/null 2>&1
-}
+echo "=== 🚀 YouTube Downloader (Dockerized) ==="
 
-# 1️⃣ Install Docker if missing
-if ! command_exists docker; then
-    echo "Docker not found. Installing Docker..."
+# 1️⃣ Check if Docker is installed
+if ! command -v docker &> /dev/null; then
+    echo "❌ Docker not found."
 
-    # Linux (Debian/Ubuntu)
+    # Linux: Try to install Docker
     if [ -f /etc/debian_version ]; then
+        echo "🔄 Installing Docker on Ubuntu/Debian..."
         sudo apt-get update
         sudo apt-get install -y ca-certificates curl gnupg lsb-release
-        curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
-        echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] \
-        https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+        # Add Docker GPG key
+        sudo mkdir -p /etc/apt/keyrings
+        curl -fsSL https://download.docker.com/linux/ubuntu/gpg | \
+        sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+
+        # Add Docker repository
+        echo \
+        "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+        https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | \
+        sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
         sudo apt-get update
         sudo apt-get install -y docker-ce docker-ce-cli containerd.io
-    fi
 
-    # macOS (using brew)
-    if command_exists brew; then
-        brew install --cask docker
-        echo "Please start Docker Desktop manually."
+        echo "✅ Docker installed successfully."
+    else
+        echo "⚠️ Please install Docker manually (https://docs.docker.com/get-docker/)"
+        exit 1
     fi
+else
+    echo "✅ Docker is installed."
 fi
 
-# 2️⃣ Pull Docker image from Docker Hub
-echo "Pulling image iyashpatel/youtube-downloader:latest..."
+# 2️⃣ Pull the latest Docker image
+echo
+echo "🔄 Pulling latest Docker image: iyashpatel/youtube-downloader:latest ..."
 docker pull iyashpatel/youtube-downloader:latest
 
-# 3️⃣ Ensure Videos folder exists
-VIDEOS_DIR="$HOME/Videos"
-mkdir -p "$VIDEOS_DIR"
+# 3️⃣ Ensure YouTube folder exists in ~/Videos
+VIDEOS_DIR="$HOME/Videos/YouTube"
+if [ ! -d "$VIDEOS_DIR" ]; then
+    echo "📂 Creating YouTube folder at $VIDEOS_DIR"
+    mkdir -p "$VIDEOS_DIR"
+else
+    echo "📂 YouTube folder already exists at $VIDEOS_DIR"
+fi
 
-# 4️⃣ Run Docker container interactively
-echo "Running YouTube Downloader..."
-docker run -it --rm -v "$VIDEOS_DIR:/root/Videos" iyashpatel/youtube-downloader:latest
+# 4️⃣ Run the container interactively
+echo
+echo "▶️ Running YouTube Downloader..."
+docker run -it --rm -v "$VIDEOS_DIR:/root/Videos/YouTube" iyashpatel/youtube-downloader:latest
+
+echo
+echo "✅ All downloads saved in: $VIDEOS_DIR"
